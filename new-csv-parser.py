@@ -1,6 +1,6 @@
 import pandas as pd
 
-csv_file_name = "two-broken-fan-blade-3.csv"
+csv_file_name = "two-broken-fan-blade-1.csv"
 
 df = pd.read_csv(f'data/CSV/two-broken-fan-blade/{csv_file_name}').dropna().to_numpy()
 
