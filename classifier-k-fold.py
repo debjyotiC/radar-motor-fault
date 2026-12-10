@@ -150,10 +150,10 @@ def build_temporal_attention_model():
 
 # 3. 5-Fold Stratified Cross-Validation
 N_SPLITS = 5
-BATCH_SIZE = 16  # Smoother BatchNorm statistics than batch size 5
+BATCH_SIZE = 5
 EPOCHS = 200
 
-skf = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=SEED)
+skf = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=42)
 
 fold_accuracies = []
 all_y_true_int = []
@@ -163,6 +163,7 @@ all_y_pred_probs = []
 for fold, (train_idx, val_idx) in enumerate(skf.split(x_sequences, y_sequences_int), start=1):
     print(f"\n{'='*20} Fold {fold}/{N_SPLITS} {'='*20}")
 
+    # Clear previous model from memory to prevent weight/graph leakage
     tf.keras.backend.clear_session()
 
     x_train, x_val = x_sequences[train_idx], x_sequences[val_idx]

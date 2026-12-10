@@ -187,7 +187,7 @@ plt.show()
 
 # Confusion Matrix Plot
 ax = plt.subplot()
-sns.heatmap(results, annot=True, fmt='g', cmap='Blues', ax=ax, annot_kws={"size": 10})
+sns.heatmap(results, annot=True, fmt='g', cmap='Blues', ax=ax, annot_kws={"size": 14})
 
 ax.set_xlabel('Predicted Labels', fontsize=12)
 ax.set_ylabel('True Labels', fontsize=12)
