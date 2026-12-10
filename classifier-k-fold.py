@@ -50,37 +50,31 @@ y_sequences_onehot = tf.keras.utils.to_categorical(y_sequences_int, num_classes)
 @tf.function
 def augment_rd_sequence(x, y):
     """
-    Applies physically consistent augmentations across a 4-frame
-    Range-Doppler sequence of shape (4, 16, 128, 1).
+    Gentle, probability-gated augmentation for 4-frame motor fault
+    Range-Doppler sequences of shape (4, 16, 128, 1).
     """
     x = tf.cast(x, tf.float32)
 
-    # 1. Consistent gain scaling (simulates RCS / attenuation variation)
-    gain = tf.random.uniform([], 0.85, 1.15, dtype=tf.float32)
-    x = x * gain
-
-    # 2. Consistent small Range shift (-1, 0, or +1 bins) with zero-padding
-    shift_r = tf.random.uniform([], -1, 2, dtype=tf.int32)
-    x_padded = tf.pad(x, [[0, 0], [1, 1], [0, 0], [0, 0]], mode="CONSTANT")
-    x = x_padded[:, 1 + shift_r : 1 + shift_r + 16, :, :]
-
-    # 3. Consistent small Doppler shift (-4 to +4 bins)
-    shift_d = tf.random.uniform([], -4, 5, dtype=tf.int32)
-    x = tf.roll(x, shift=shift_d, axis=2)
-
-    # 4. Per-frame thermal noise jitter (simulates SNR changes)
-    noise_scale = tf.random.uniform([], 0.01, 0.05, dtype=tf.float32) * tf.math.reduce_std(x)
-    x = x + tf.random.normal(tf.shape(x), mean=0.0, stddev=noise_scale, dtype=tf.float32)
-
-    # 5. SpecAugment-style Doppler band masking (50% chance)
+    # Keep 50% of sequences completely untouched
     if tf.random.uniform([]) < 0.5:
-        mask_width = tf.random.uniform([], 4, 10, dtype=tf.int32)
-        mask_start = tf.random.uniform([], 0, 128 - mask_width, dtype=tf.int32)
-        indices = tf.range(128)
-        mask = tf.cast((indices < mask_start) | (indices >= mask_start + mask_width), tf.float32)
-        mask = tf.reshape(mask, [1, 1, 128, 1])
-        fill_val = tf.reduce_mean(x)
-        x = x * mask + fill_val * (1.0 - mask)
+        return x, y
+
+    # 1. Subtle gain scaling (+/- 5%) - 70% chance when augmenting
+    if tf.random.uniform([]) < 0.7:
+        gain = tf.random.uniform([], 0.95, 1.05, dtype=tf.float32)
+        x = x * gain
+        # NOTE: If your RD maps are already in dB log-scale, use additive jitter instead:
+        x = x + tf.random.uniform([], -0.5, 0.5, dtype=tf.float32)
+
+    # 2. Micro-Doppler jitter (-1, 0, or +1 bin) - 40% chance when augmenting
+    if tf.random.uniform([]) < 0.4:
+        shift_d = tf.random.uniform([], -1, 2, dtype=tf.int32)
+        x = tf.roll(x, shift=shift_d, axis=2)
+
+    # 3. Light thermal noise (0.5% to 1.5% of std) - 50% chance when augmenting
+    if tf.random.uniform([]) < 0.5:
+        noise_scale = tf.random.uniform([], 0.005, 0.015, dtype=tf.float32) * tf.math.reduce_std(x)
+        x = x + tf.random.normal(tf.shape(x), mean=0.0, stddev=noise_scale, dtype=tf.float32)
 
     return x, y
 
