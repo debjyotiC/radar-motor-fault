@@ -120,7 +120,7 @@ model.summary()
 
 model.compile(
     loss=tf.keras.losses.CategoricalCrossentropy(),
-    optimizer=tf.keras.optimizers.Adam(learning_rate=0.00001),
+    optimizer=tf.keras.optimizers.Adam(learning_rate=0.000001),
     metrics=['accuracy']
 )
 
@@ -187,7 +187,7 @@ plt.show()
 
 # Confusion Matrix Plot
 ax = plt.subplot()
-sns.heatmap(results, annot=True, fmt='g', cmap='Blues', ax=ax, annot_kws={"size": 14})
+sns.heatmap(results, annot=True, fmt='g', cmap='Blues', ax=ax, annot_kws={"size": 10})
 
 ax.set_xlabel('Predicted Labels', fontsize=12)
 ax.set_ylabel('True Labels', fontsize=12)
